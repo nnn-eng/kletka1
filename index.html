@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Жасуша әлемі - 3D модель + Теория, 3 деңгейлі практика, 20 Тест</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, sans-serif;
+        }
+        /* Ақпараттық панель (сол жақ төменгі) */
+        #info-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            max-width: 280px;
+            background: rgba(10, 20, 30, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 12px 18px;
+            color: white;
+            border-left: 5px solid #4caf50;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            pointer-events: auto;
+            z-index: 20;
+            transition: 0.3s;
+            font-size: 13px;
+        }
+        #info-panel h3 {
+            margin: 0 0 6px 0;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            color: #ffd966;
+        }
+        #info-panel p {
+            margin: 4px 0;
+        }
+        #info-panel .function-text {
+            font-size: 0.85rem;
+            margin-top: 6px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding-top: 6px;
+        }
+
+        /* ОҢ ЖАҚ ПАНЕЛЬ */
+        .right-panel {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 360px;
+            background: rgba(10, 18, 25, 0.96);
+            backdrop-filter: blur(16px);
+            border-left: 2px solid #4caf50;
+            border-radius: 24px 0 0 24px;
+            z-index: 25;
+            display: flex;
+            flex-direction: column;
+            pointer-events: auto;
+            font-family: inherit;
+            box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+            transition: 0.2s;
+        }
+        .panel-tabs {
+            display: flex;
+            gap: 6px;
+            padding: 12px 16px 0 16px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 24px 0 0 0;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #ccc;
+            padding: 8px 16px;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 14px;
+            flex: 1;
+            text-align: center;
+        }
+        .tab-btn.active {
+            background: #2c5f2d;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+        .tab-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #f0f0f0;
+        }
+        .tab-pane {
+            display: none;
+        }
+        .tab-pane.active-pane {
+            display: block;
+        }
+        /* теория стилі */
+        .theory-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+        /* практика деңгей таңдау */
+        .level-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #4caf50;
+            padding-bottom: 8px;
+        }
+        .level-btn {
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: #ddd;
+            padding: 6px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .level-btn.active-level {
+            background: #4caf50;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+        .practical-item {
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 12px;
+            margin-bottom: 12px;
+            border-left: 3px solid #ffaa66;
+        }
+        .practical-item strong {
+            color: #ffd966;
+        }
+        .practical-item input {
+            width: calc(100% - 20px);
+            padding: 8px;
+            border-radius: 30px;
+            border: none;
+            background: #2a3a44;
+            color: white;
+            margin: 8px 0 5px 0;
+        }
+        .practical-item button {
+            background: #3a6b3b;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .practical-feedback {
+            font-size: 12px;
+            margin-top: 6px;
+            padding: 4px;
+            border-radius: 16px;
+        }
+        .level-check-btn {
+            background: #ffaa33;
+            color: #1e2a2e;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+        .result-area {
+            background: #1e2a36;
+            border-radius: 20px;
+            padding: 8px;
+            text-align: center;
+            margin-top: 10px;
+        }
+        .test-question {
+            background: rgba(0,0,0,0.4);
+            border-radius: 18px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .test-question p {
+            margin: 0 0 8px 0;
+            font-weight: bold;
+        }
+        .test-options {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-left: 12px;
+        }
+        .test-options label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+        button.global-check {
+            background: #4caf50;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 40px;
+            margin: 10px 0;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: #1e2a2e; }
+        ::-webkit-scrollbar-thumb { background: #4caf50; border-radius: 10px; }
+
+        .instruction, .title, .controls-note {
+            position: absolute;
+            z-index: 15;
+            pointer-events: none;
+        }
+        .title {
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.65);
+            backdrop-filter: blur(8px);
+            padding: 6px 16px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            border-left: 3px solid #4caf50;
+        }
+        .instruction {
+            bottom: 20px;
+            right: 380px;
+            background: rgba(0,0,0,0.6);
+            color: #ddd;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-family: monospace;
+            white-space: nowrap;
+        }
+        .controls-note {
+            bottom: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 20px;
+            padding: 3px 12px;
+            font-size: 11px;
+            color: #ccc;
+            white-space: nowrap;
+        }
+        @media (max-width: 800px) {
+            .right-panel { width: 100%; right: 0; bottom: 0; top: auto; height: 48%; border-radius: 24px 24px 0 0; border-left: none; border-top: 2px solid #4caf50; }
+            .instruction { right: 20px; bottom: 20px; white-space: normal; font-size: 10px; }
+            .title { font-size: 0.8rem; top: 12px; left: 12px; }
+            #info-panel { max-width: 220px; font-size: 11px; bottom: 10px; left: 10px; }
+        }
+        @media (max-width: 550px) {
+            .right-panel { height: 45%; min-height: 280px; }
+            .level-btn { padding: 4px 10px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="title">🧬 Жасуша әлемі | 3D Cell Explorer + 3 деңгейлі практика</div>
+    <div id="info-panel">
+        <h3>🔬 <span id="organelle-name">Органелла аты</span></h3>
+        <p id="organelle-desc">3D модельдегі кез келген органелланы басыңыз → ақпарат алыңыз</p>
+        <div class="function-text" id="organelle-function">✨ Ғылыми сауаттылық: жасуша құрылымын зерттеңіз</div>
+    </div>
+
+    <div class="right-panel">
+        <div class="panel-tabs">
+            <button class="tab-btn active" data-tab="theory">📖 Теория</button>
+            <button class="tab-btn" data-tab="practical">✍️ Практика (3 деңгей)</button>
+            <button class="tab-btn" data-tab="test">🧪 Тест (20)</button>
+        </div>
+        <div class="tab-content">
+            <!-- ТЕОРИЯ -->
+            <div id="theoryPane" class="tab-pane active-pane">
+                <div class="theory-card"><h4>🔬 Жасуша теориясының негіздері</h4><p>Жасуша – тірі ағзалардың құрылымдық және функционалдық бірлігі. Эукариоттық жасушада ядро және мембраналық органеллалар болады. Әр органелла өзіне тән қызмет атқарады.</p></div>
+                <div class="theory-card"><h4>🧫 Негізгі органеллалар тізімі:</h4><ul style="margin:0; padding-left:18px;"><li><strong>Ядро</strong> – генетикалық ақпарат сақтаушы</li><li><strong>Митохондрия</strong> – АТФ синтезі (энергия)</li><li><strong>Рибосома</strong> – ақуыз биосинтезі</li><li><strong>Кедір-бұдырлы ЭТ</strong> – ақуыздарды тасымалдау</li><li><strong>Тегіс ЭТ</strong> – липидтер синтезі</li><li><strong>Гольджи аппараты</strong> – сұрыптау, өңдеу</li><li><strong>Лизосома</strong> – жасушаішілік қорыту</li><li><strong>Вакуоль</strong> – су және заттар қоры</li><li><strong>Пероксисома</strong> – улы заттарды залалсыздандыру</li><li><strong>Центриоль</strong> – бөліну веретеноcын құрады</li></ul></div>
+            </div>
+
+            <!-- ПРАКТИКА 3 ДЕҢГЕЙ -->
+            <div id="practicalPane" class="tab-pane">
+                <h4 style="margin-top:0;">📚 Практикалық тапсырмалар (3 деңгей)</h4>
+                <div class="level-tabs">
+                    <button class="level-btn active-level" data-level="basic">🌱 Бастапқы деңгей</button>
+                    <button class="level-btn" data-level="intermediate">📘 Орта деңгей</button>
+                    <button class="level-btn" data-level="advanced">🎓 Кеңейтілген деңгей</button>
+                </div>
+                <div id="basicTasks" class="level-tasks" style="display:block;"></div>
+                <div id="intermediateTasks" class="level-tasks" style="display:none;"></div>
+                <div id="advancedTasks" class="level-tasks" style="display:none;"></div>
+                <div id="levelResultArea" class="result-area" style="margin-top:12px;"></div>
+            </div>
+
+            <!-- 20 ТЕСТ -->
+            <div id="testPane" class="tab-pane">
+                <h4 style="margin-top:0;">📋 Жасуша білімі бойынша тест (20 сұрақ)</h4>
+                <div id="testContainer"></div>
+                <button id="checkTestBtn" class="global-check">📊 Жауаптарды тексеру</button>
+                <div id="testResult" class="result-area"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="instruction">🖱️ Тінтуірмен айналдыру | Органелланы басу → сипаттама</div>
+    <div class="controls-note">🧫 Эукариоттық жасуша | Оң жақта теория, 3 деңгейлі практика, тест</div>
+
+    <script type="importmap">
+        { "imports": { "three": "https://unpkg.com/three@0.128.0/build/three.module.js", "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/" } }
+    </script>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+        // ========== 3D САХНА ==========
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050b1a);
+        scene.fog = new THREE.FogExp2(0x050b1a, 0.004);
+        const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.set(9, 5.5, 13);
+        camera.lookAt(0, 0, 0);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        document.body.appendChild(renderer.domElement);
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.left = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.body.appendChild(labelRenderer.domElement);
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; controls.dampingFactor = 0.05; controls.rotateSpeed = 1.0; controls.zoomSpeed = 1.2; controls.target.set(0,0,0);
+        controls.maxDistance = 22; controls.minDistance = 4;
+        
+        // Жарықтар
+        const ambientLight = new THREE.AmbientLight(0x404060, 0.65);
+        scene.add(ambientLight);
+        const mainLight = new THREE.DirectionalLight(0xfff5e0, 1.2);
+        mainLight.position.set(6,12,5);
+        mainLight.castShadow = true;
+        scene.add(mainLight);
+        const fillLight = new THREE.PointLight(0x4488ff, 0.5);
+        fillLight.position.set(0,-2,3);
+        scene.add(fillLight);
+        const backLight = new THREE.PointLight(0xffaa66,0.6);
+        backLight.position.set(-3,1,-5);
+        scene.add(backLight);
+        const rimLight = new THREE.PointLight(0xff8866,0.5);
+        rimLight.position.set(2,3,-4);
+        scene.add(rimLight);
+        
+        // Цитоплазма бөлшектері
+        const particleCount = 1400;
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlePositions = new Float32Array(particleCount*3);
+        for(let i=0;i<particleCount;i++){
+            const r=5.0*Math.cbrt(Math.random());
+            const theta=Math.random()*Math.PI*2;
+            const phi=Math.acos(2*Math.random()-1);
+            particlePositions[i*3]=r*Math.sin(phi)*Math.cos(theta);
+            particlePositions[i*3+1]=r*Math.sin(phi)*Math.sin(theta);
+            particlePositions[i*3+2]=r*Math.cos(phi);
+        }
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(particlePositions,3));
+        const particles = new THREE.Points(particlesGeometry, new THREE.PointsMaterial({ color:0x88aaff, size:0.07, transparent:true, opacity:0.5 }));
+        scene.add(particles);
+        
+        function makeLabel(text,color='#ffffff'){
+            const div=document.createElement('div');
+            div.textContent=text;
+            div.style.cssText=`color:${color};font-size:15px;font-weight:bold;text-shadow:1px 1px 0 black;background:rgba(20,30,55,0.75);padding:4px 12px;border-radius:20px;border-left:3px solid ${color};backdrop-filter:blur(4px);white-space:nowrap;pointer-events:none;`;
+            return new CSS2DObject(div);
+        }
+        
+        const membraneGeo = new THREE.SphereGeometry(5.3,96,96);
+        const membraneMat = new THREE.MeshPhongMaterial({ color:0x6a9eff, emissive:0x001133, transparent:true, opacity:0.1, side:THREE.DoubleSide });
+        const membrane = new THREE.Mesh(membraneGeo, membraneMat);
+        scene.add(membrane);
+        const wireframeMat = new THREE.MeshBasicMaterial({ color:0x5f9eff, wireframe:true, transparent:true, opacity:0.12 });
+        scene.add(new THREE.Mesh(membraneGeo, wireframeMat));
+        
+        const clickableObjects=[];
+        let currentHighlighted=null;
+        const originalProps=new Map();
+        function resetHighlight(){
+            if(currentHighlighted){
+                const data=originalProps.get(currentHighlighted);
+                if(data && currentHighlighted.material){
+                    if(Array.isArray(currentHighlighted.material)) currentHighlighted.material.forEach((m,i)=>{ if(m.emissive) m.emissive.setHex(data.emissive[i]); });
+                    else if(currentHighlighted.material.emissive) currentHighlighted.material.emissive.setHex(data.emissive);
+                }
+                currentHighlighted=null;
+            }
+        }
+        function highlightObject(obj){
+            resetHighlight();
+            if(!obj || !obj.material) return;
+            currentHighlighted=obj;
+            if(!originalProps.has(obj)){
+                if(Array.isArray(obj.material)) originalProps.set(obj,{ emissive: obj.material.map(m=>m.emissive?m.emissive.getHex():0) });
+                else originalProps.set(obj,{ emissive: obj.material.emissive?obj.material.emissive.getHex():0 });
+            }
+            if(Array.isArray(obj.material)) obj.material.forEach(m=>{ if(m.emissive) m.emissive.setHex(0xffaa55); });
+            else if(obj.material.emissive) obj.material.emissive.setHex(0xffaa55);
+        }
+        function addClickable(mesh,nameKz,descKz,funcKz){ mesh.userData={name:nameKz, description:descKz, function:funcKz}; clickableObjects.push(mesh); return mesh; }
+        
+        // Органеллалар (қысқартылған)
+        const nucleusGeo = new THREE.SphereGeometry(1.25,96,96);
+        const nucleusMat = new THREE.MeshStandardMaterial({ color:0xaa66ff, emissive:0x331166 });
+        const nucleus = new THREE.Mesh(nucleusGeo, nucleusMat);
+        nucleus.position.set(0,0.2,0.1);
+        scene.add(nucleus);
+        addClickable(nucleus,'Ядро','Генетикалық ақпарат сақтаушы','ДНҚ, РНҚ синтезі, басқару орталығы');
+        
+        function createMito(x,y,z){
+            const group=new THREE.Group();
+            const body=new THREE.Mesh(new THREE.SphereGeometry(0.65,48,48), new THREE.MeshStandardMaterial({ color:0xdd6644 }));
+            body.scale.set(1.4,0.75,1); group.add(body);
+            const ring=new THREE.Mesh(new THREE.TorusGeometry(0.7,0.09,24,48), new THREE.MeshStandardMaterial({ color:0xffaa77 }));
+            ring.rotation.x=Math.PI/2; group.add(ring);
+            group.position.set(x,y,z);
+            scene.add(group);
+            addClickable(body,'Митохондрия','Энергия өндіреді','АТФ синтезі');
+            return body;
+        }
+        const mitoBodies=[];
+        [[2.1,1.8,1.9],[-2.2,1.4,-1.6],[0.9,-2.3,2.3]].forEach(p=>{ mitoBodies.push(createMito(p[0],p[1],p[2])); });
+        
+        const roughGroup=new THREE.Group();
+        const rerTorus=new THREE.Mesh(new THREE.TorusGeometry(1.5,0.14,48,96), new THREE.MeshStandardMaterial({ color:0x77aa88 }));
+        rerTorus.rotation.x=Math.PI/2; rerTorus.position.set(-2.3,1.0,1.6); roughGroup.add(rerTorus);
+        scene.add(roughGroup);
+        addClickable(rerTorus,'Кедір-бұдырлы ЭТ','Ақуыз синтезі және тасымалы','Рибосомалар бекінген');
+        
+        const serTorus=new THREE.Mesh(new THREE.TorusGeometry(1.6,0.13,48,96), new THREE.MeshStandardMaterial({ color:0x88ccaa }));
+        serTorus.position.set(2.6,-0.5,2.0); scene.add(serTorus);
+        addClickable(serTorus,'Тегіс ЭТ','Липидтер синтезі','Кальций сақтау, детоксикация');
+        
+        const golgiGroup=new THREE.Group();
+        for(let i=0;i<5;i++){
+            const c=new THREE.Mesh(new THREE.SphereGeometry(0.8,48,48), new THREE.MeshStandardMaterial({ color:0xffaa77 }));
+            c.scale.set(1.6,0.24,1.2); c.position.set(1.6+i*0.19,-1.8+i*0.19,-1.9); golgiGroup.add(c);
+        }
+        scene.add(golgiGroup);
+        addClickable(golgiGroup.children[0],'Гольджи аппараты','Сұрыптау, өңдеу','Көпіршіктер түзеді');
+        
+        const lysosome=new THREE.Mesh(new THREE.SphereGeometry(0.52,48,48), new THREE.MeshStandardMaterial({ color:0xdd88aa }));
+        lysosome.position.set(-1.6,-2.3,2.1); scene.add(lysosome);
+        addClickable(lysosome,'Лизосома','Жасушаішілік қорыту','Ферменттер, аутофагия');
+        
+        const vacuole=new THREE.Mesh(new THREE.SphereGeometry(0.7,48,48), new THREE.MeshStandardMaterial({ color:0x88ccff, transparent:true, opacity:0.7 }));
+        vacuole.position.set(2.9,1.7,-1.7); scene.add(vacuole);
+        addClickable(vacuole,'Вакуоль','Су және заттар қоры','Осмостық реттеу');
+        
+        const ribosome=new THREE.Mesh(new THREE.SphereGeometry(0.12,16,16), new THREE.MeshStandardMaterial({ color:0xefb87e }));
+        ribosome.position.set(1.5,-1.8,-2.7); scene.add(ribosome);
+        addClickable(ribosome,'Рибосома','Ақуыз биосинтезі','мРНҚ негізінде');
+        
+        const peroxisome=new THREE.Mesh(new THREE.SphereGeometry(0.48,48,48), new THREE.MeshStandardMaterial({ color:0x77cc99 }));
+        peroxisome.position.set(-2.7,-1.4,-1.9); scene.add(peroxisome);
+        addClickable(peroxisome,'Пероксисома','Улы заттарды залалсыздандыру','Каталаза, детоксикация');
+        
+        const centriole=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.24,0.95,16), new THREE.MeshStandardMaterial({ color:0x77aaff }));
+        centriole.position.set(-1.5,-3.1,-2.4); scene.add(centriole);
+        addClickable(centriole,'Центриоль','Жасуша бөлінуі','Микротүтікшелер, веретено');
+        
+        const labels = [
+            makeLabel('🧬 Ядро','#cc99ff'),makeLabel('⚡ Митохондрия','#ffaa66'),makeLabel('📦 Кедір-бұдырлы ЭТ','#88ffaa'),
+            makeLabel('🌀 Тегіс ЭТ','#88ffaa'),makeLabel('📬 Гольджи','#ffaa77'),makeLabel('🧪 Лизосома','#ff99bb'),
+            makeLabel('💧 Вакуоль','#88ddff'),makeLabel('🔴 Рибосома','#ffcc88'),makeLabel('🛡️ Пероксисома','#99ddbb'),
+            makeLabel('⚙️ Центриоль','#88aaff')
+        ];
+        const labelPositions=[[0,1.8,1.3],[2.7,2.4,1.8],[-3.0,2.0,2.0],[3.7,0.2,2.5],[2.6,-1.4,-2.6],[-2.0,-2.9,2.5],[3.8,2.6,-2.2],[1.9,-2.2,-3.3],[-3.2,-1.6,-2.3],[-1.8,-3.8,-2.9]];
+        labels.forEach((l,i)=>{ l.position.set(...labelPositions[i]); scene.add(l); });
+        
+        window.addEventListener('click',(e)=>{
+            const mouse=new THREE.Vector2();
+            mouse.x=(e.clientX/renderer.domElement.clientWidth)*2-1;
+            mouse.y=-(e.clientY/renderer.domElement.clientHeight)*2+1;
+            const raycaster=new THREE.Raycaster();
+            raycaster.setFromCamera(mouse,camera);
+            const intersects=raycaster.intersectObjects(clickableObjects,true);
+            if(intersects.length){
+                let hit=intersects[0].object;
+                while(hit && !clickableObjects.includes(hit) && hit.parent) hit=hit.parent;
+                if(hit && hit.userData?.name){
+                    document.getElementById('organelle-name').innerHTML=`🔬 ${hit.userData.name}`;
+                    document.getElementById('organelle-desc').innerHTML=hit.userData.description;
+                    document.getElementById('organelle-function').innerHTML=`✨ Қызметі: ${hit.userData.function}`;
+                    highlightObject(hit);
+                }
+            }else resetHighlight();
+        });
+        
+        function animateObjects(){
+            const t=Date.now()*0.002;
+            mitoBodies.forEach((b,i)=>{ if(b.parent) b.parent.position.y = [[2.1,1.8,1.9],[-2.2,1.4,-1.6],[0.9,-2.3,2.3]][i][1] + Math.sin(t+i)*0.045; });
+            lysosome.position.y = -2.3+Math.sin(t*1.3)*0.035;
+            peroxisome.position.y = -1.4+Math.sin(t*1.6)*0.035;
+            particles.rotation.y+=0.0012;
+        }
+        function animate(){ requestAnimationFrame(animate); controls.update(); animateObjects(); renderer.render(scene,camera); labelRenderer.render(scene,camera); }
+        animate();
+        window.addEventListener('resize',()=>{ camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth,window.innerHeight); labelRenderer.setSize(window.innerWidth,window.innerHeight); });
+        
+        // ========== ҮШ ДЕҢГЕЙЛІ ПРАКТИКА ==========
+        const tasksData = {
+            basic: [
+                { q: "Қай органелла энергия өндіреді?", correct: "митохондрия", keywords: ["митохондрия"] },
+                { q: "Ақуыз синтезі қайда жүреді?", correct: "рибосома", keywords: ["рибосома"] },
+                { q: "Жасушаның генетикалық ақпараты қай органеллада сақталады?", correct: "ядро", keywords: ["ядро"] },
+                { q: "Қай органелла заттарды қорытады?", correct: "лизосома", keywords: ["лизосома"] },
+                { q: "Кедір-бұдырлы ЭТ бетінде не орналасады?", correct: "рибосома", keywords: ["рибосома","рибосомалар"] },
+                { q: "Вакуольдің негізгі қызметі?", correct: "су сақтау", keywords: ["су","сақтау","қор"] }
+            ],
+            intermediate: [
+                { q: "Митохондрияда қандай макромолекула синтезделеді?", correct: "атф", keywords: ["атф","энергия"] },
+                { q: "Гольджи аппаратының қызметін сипаттаңыз:", correct: "сұрыптау және өңдеу", keywords: ["сұрыптау","өңдеу","түпкілікті"] },
+                { q: "Тегіс эндоплазмалық тордың екі қызметін атаңыз:", correct: "липид синтезі, детоксикация", keywords: ["липид","синтез","детоксикация","кальций"] },
+                { q: "Пероксисоманың қандай ферменті сутегі асқын тотығын ыдыратады?", correct: "каталаза", keywords: ["каталаза"] },
+                { q: "Центриоль қандай жасуша бөлінуіне қатысады?", correct: "митоз", keywords: ["митоз","бөліну","веретено"] },
+                { q: "Рибосомалар қандай екі жерде кездеседі?", correct: "цитоплазма және кедір-бұдырлы ЭТ", keywords: ["цитоплазма","кедір-бұдырлы","эт","еркін"] }
+            ],
+            advanced: [
+                { q: "Лизосоманың аутофагия үдерісіндегі рөлін түсіндіріңіз:", correct: "зақымдалған органеллаларды қорыту", keywords: ["зақымдалған","органелла","қорыту","аутофагия"] },
+                { q: "Ядрошықтың қызметі қандай?", correct: "рибосомалық РНҚ синтезі", keywords: ["рибосомалық","рнқ","рибосома"] },
+                { q: "Гольджи аппаратынан шыққан көпіршіктердің үш түрін атаңыз:", correct: "секреторлы, лизосомалық, мембраналық", keywords: ["секреторлы","лизосомалық","мембраналық"] },
+                { q: "Митохондрияның ішкі мембранасындағы қатпарлар қалай аталады және олардың маңызы?", correct: "кристтер, бетін үлкейтеді", keywords: ["крист","бетін үлкейтеді","ауданы"] },
+                { q: "Кедір-бұдырлы ЭТ пен тегіс ЭТ арасындағы айырмашылықты жазыңыз:", correct: "кедір-бұдырлыда рибосома бар, тегісте жоқ", keywords: ["рибосома","кедір-бұдырлы","тегіс","айырма"] },
+                { q: "Центросома қандай құрылымнан тұрады және оның қызметі?", correct: "екі центриоль, бөліну веретеноcы", keywords: ["екі центриоль","центриоль","веретено"] }
+            ]
+        };
+        
+        function buildLevel(level, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            const tasks = tasksData[level];
+            tasks.forEach((item, idx) => {
+                const card = document.createElement('div');
+                card.className = 'practical-item';
+                card.innerHTML = `
+                    <strong>${idx+1}. ${item.q}</strong><br>
+                    <input type="text" id="${level}_${idx}" placeholder="Жауабыңыз...">
+                    <button class="check-single" data-level="${level}" data-idx="${idx}">✔️ Тексеру</button>
+                    <div id="fb_${level}_${idx}" class="practical-feedback"></div>
+                `;
+                container.appendChild(card);
+            });
+            const checkAllBtn = document.createElement('button');
+            checkAllBtn.textContent = '✅ Осы деңгейдегі барлық жауаптарды тексеру';
+            checkAllBtn.className = 'global-check level-check-btn';
+            checkAllBtn.style.background = '#ffaa33';
+            checkAllBtn.addEventListener('click', () => checkAllLevel(level));
+            container.appendChild(checkAllBtn);
+            
+            // Бір тапсырманы тексеру
+            document.querySelectorAll(`#${containerId} .check-single`).forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const lvl = btn.getAttribute('data-level');
+                    const idx = parseInt(btn.getAttribute('data-idx'));
+                    const input = document.getElementById(`${lvl}_${idx}`);
+                    const answer = input.value.trim().toLowerCase();
+                    const correctAns = tasksData[lvl][idx].correct;
+                    const keywords = tasksData[lvl][idx].keywords;
+                    let isOk = false;
+                    if(keywords) isOk = keywords.some(kw => answer.includes(kw));
+                    else isOk = answer.includes(correctAns.toLowerCase());
+                    const fbDiv = document.getElementById(`fb_${lvl}_${idx}`);
+                    if(isOk) { fbDiv.innerHTML = '✅ Дұрыс!'; fbDiv.style.color = '#aaffaa'; }
+                    else { fbDiv.innerHTML = `❌ Қате. Кеңес: ${correctAns}`; fbDiv.style.color = '#ffaaaa'; }
+                });
+            });
+        }
+        
+        function checkAllLevel(level) {
+            const tasks = tasksData[level];
+            let correctCount = 0;
+            tasks.forEach((item, idx) => {
+                const input = document.getElementById(`${level}_${idx}`);
+                if(!input) return;
+                const answer = input.value.trim().toLowerCase();
+                const keywords = item.keywords;
+                let isOk = false;
+                if(keywords) isOk = keywords.some(kw => answer.includes(kw));
+                else isOk = answer.includes(item.correct.toLowerCase());
+                if(isOk) correctCount++;
+                const fbDiv = document.getElementById(`fb_${level}_${idx}`);
+                if(fbDiv) {
+                    if(isOk) { fbDiv.innerHTML = '✅ Дұрыс!'; fbDiv.style.color = '#aaffaa'; }
+                    else { fbDiv.innerHTML = `❌ Қате. Дұрыс жауап: ${item.correct}`; fbDiv.style.color = '#ffaaaa'; }
+                }
+            });
+            const resultDiv = document.getElementById('levelResultArea');
+            resultDiv.innerHTML = `📊 Нәтиже: ${correctCount} / ${tasks.length} дұрыс. ${correctCount===tasks.length ? 'Тамаша!' : 'Қайталап көріңіз, 3D модельді зерттеңіз.'}`;
+        }
+        
+        buildLevel('basic', 'basicTasks');
+        buildLevel('intermediate', 'intermediateTasks');
+        buildLevel('advanced', 'advancedTasks');
+        
+        // Деңгей ауыстыру
+        const levelBtns = document.querySelectorAll('.level-btn');
+        const levelContainers = { basic: 'basicTasks', intermediate: 'intermediateTasks', advanced: 'advancedTasks' };
+        levelBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const lvl = btn.getAttribute('data-level');
+                levelBtns.forEach(b => b.classList.remove('active-level'));
+                btn.classList.add('active-level');
+                Object.keys(levelContainers).forEach(l => {
+                    document.getElementById(levelContainers[l]).style.display = 'none';
+                });
+                document.getElementById(levelContainers[lvl]).style.display = 'block';
+                document.getElementById('levelResultArea').innerHTML = '';
+            });
+        });
+        
+        // ========== 20 ТЕСТ ==========
+        const testQuestions = [
+            { text: "Қай органелла жасушаның «энергетикалық станциясы»?", options: ["Ядро","Митохондрия","Рибосома","Лизосома"], correct:1 },
+            { text: "Ақуыз синтезі қай жерде жүреді?", options: ["Гольджи","ЭТ","Рибосома","Лизосома"], correct:2 },
+            { text: "Лизосоманың негізгі қызметі?", options: ["Энергия","Қорыту","Ақуыз","Бөліну"], correct:1 },
+            { text: "Кедір-бұдырлы ЭТ бетінде не бар?", options: ["Митохондрия","Рибосомалар","Лизосомалар","Центриольдер"], correct:1 },
+            { text: "Жануар жасушасының бөлінуіне қайсысы қатысады?", options: ["Вакуоль","Центриоль","Ядро","Пероксисома"], correct:1 },
+            { text: "Гольджи аппаратының қызметі?", options: ["ДНҚ репликациясы","Сұрыптау","Тыныс алу","Фотосинтез"], correct:1 },
+            { text: "Улы сутегі асқын тотығын ыдырататын органелла?", options: ["Лизосома","Пероксисома","Митохондрия","ЭТ"], correct:1 },
+            { text: "Генетикалық ақпарат қайда сақталады?", options: ["Рибосома","Ядро","Цитоплазма","Вакуоль"], correct:1 },
+            { text: "Митохондрияда қандай процесс жүреді?", options: ["Фотосинтез","АТФ синтезі","Ақуыз","Гликолиз"], correct:1 },
+            { text: "Тегіс ЭТ қандай заттарды синтездейді?", options: ["Ақуыздар","Көмірсулар","Липидтер","Нуклеиндер"], correct:2 },
+            { text: "Вакуольдің негізгі қызметі (жануар)?", options: ["Қорыту","Су сақтау","Энергия","Тыныс алу"], correct:1 },
+            { text: "Рибосома қандай биополимер синтездейді?", options: ["ДНҚ","РНҚ","Ақуыз","Липид"], correct:2 },
+            { text: "Цитоплазманың негізгі компоненті?", options: ["Органеллалар","Цитоскелет","Цитозоль","Мембрана"], correct:2 },
+            { text: "Ядроның ішіндегі тығыз денешік?", options: ["Хроматин","Ядрошық","Кариоплазма","Нуклеоплазма"], correct:1 },
+            { text: "Аутофагияға қатысатын органелла?", options: ["Пероксисома","Лизосома","ЭТ","Гольджи"], correct:1 },
+            { text: "Мембрана құрылымы?", options: ["Қатты","Сұйық-мозаикалық","Екі қабатты","Қабырға"], correct:1 },
+            { text: "Центриоль неден тұрады?", options: ["Микротүтікшелер","Микрофиламенттер","Актин","Липидтер"], correct:0 },
+            { text: "Қоректік заттарды қорытуға жауапты?", options: ["Вакуоль","Лизосома","Пероксисома","ЭТ"], correct:1 },
+            { text: "Кедір-бұдырлы ЭТ-тан Гольджиге не тасымалданады?", options: ["Липидтер","Ақуыздар","Көмірсулар","АТФ"], correct:1 },
+            { text: "Ядроның болуы қандай процеске мүмкіндік береді?", options: ["Транскрипция","Бөліну","Энергия","Тасымал"], correct:0 }
+        ];
+        const testContainer = document.getElementById('testContainer');
+        testQuestions.forEach((q,idx)=>{
+            const div=document.createElement('div'); div.className='test-question';
+            div.innerHTML=`<p>${idx+1}. ${q.text}</p><div class="test-options" id="testOpts${idx}"></div>`;
+            testContainer.appendChild(div);
+            const optsDiv=div.querySelector('.test-options');
+            q.options.forEach((opt,optIdx)=>{
+                const label=document.createElement('label');
+                const radio=document.createElement('input');
+                radio.type='radio'; radio.name=`test${idx}`; radio.value=optIdx;
+                label.appendChild(radio); label.appendChild(document.createTextNode(opt));
+                optsDiv.appendChild(label);
+            });
+        });
+        document.getElementById('checkTestBtn').addEventListener('click',()=>{
+            let correct=0;
+            testQuestions.forEach((q,idx)=>{
+                const selected=document.querySelector(`input[name="test${idx}"]:checked`);
+                if(selected && parseInt(selected.value)===q.correct) correct++;
+            });
+            document.getElementById('testResult').innerHTML=`📊 Нәтиже: ${correct}/20 дұрыс. ${correct===20?'Тамаша!':'Қайталап зерттеңіз.'}`;
+        });
+        
+        // Tabs
+        const mainTabs=document.querySelectorAll('.tab-btn');
+        const mainPanes={ theory:document.getElementById('theoryPane'), practical:document.getElementById('practicalPane'), test:document.getElementById('testPane') };
+        mainTabs.forEach(btn=>{
+            btn.addEventListener('click',()=>{
+                const tab=btn.getAttribute('data-tab');
+                mainTabs.forEach(b=>b.classList.remove('active'));
+                btn.classList.add('active');
+                Object.keys(mainPanes).forEach(p=>mainPanes[p].classList.remove('active-pane'));
+                mainPanes[tab].classList.add('active-pane');
+            });
+        });
+    </script>
+</body>
+</html>
